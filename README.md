@@ -4,7 +4,7 @@ Search your Google Contacts **and your organization's directory** from Raycast, 
 
 ## What it does
 
-- **Search Contacts** — fuzzy search across names **and** email addresses, spanning both your personal contacts and everyone in your Google Workspace directory.
+- **Search Contacts** — fuzzy search across names **and** email addresses, spanning both your personal contacts and everyone in your Google Workspace directory (domain user profiles).
   - `↵` **Paste Email** (primary email) into the frontmost app
   - `⌘C` **Copy Email**
   - **Paste / Copy Name** (first + last)

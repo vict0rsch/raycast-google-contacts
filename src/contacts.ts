@@ -56,6 +56,9 @@ const DIRECTORY: SourceConfig = {
   url: "https://people.googleapis.com/v1/people:listDirectoryPeople",
   fieldParam: "readMask",
   resultKey: "people",
+  // Workspace user profiles only (DOMAIN_PROFILE). We deliberately exclude
+  // DOMAIN_CONTACT (admin-shared external contacts) to keep results to real
+  // colleagues. Supports incremental sync tokens just like personal connections.
   extra: { sources: "DIRECTORY_SOURCE_TYPE_DOMAIN_PROFILE" },
 };
 

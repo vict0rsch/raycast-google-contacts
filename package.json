@@ -1,10 +1,11 @@
 {
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "google-contacts",
+  "type": "module",
   "title": "Google Contacts",
   "description": "Quickly search your Google Contacts and paste emails or names. Contacts are cached on disk for instant access and refreshed in the background.",
   "icon": "command-icon.png",
-  "author": "vict0rsch",
+  "author": "victor_schmidt",
   "categories": ["Productivity"],
   "license": "MIT",
   "commands": [
