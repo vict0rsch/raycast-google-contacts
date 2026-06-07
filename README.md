@@ -13,6 +13,10 @@ Search your Google Contacts **and your organization's directory** from Raycast, 
   - `⌘⇧L` **Re-authenticate with Google** (clears the stored token so the next launch re-runs consent — use this after the directory scope is added)
 - **Most-recently-used first** — contacts you've recently pasted or copied float to the top; the rest stay alphabetical. Usage is tracked locally and updates the order the moment you act on a contact.
 
+![Google Contacts for Raycast](./metadata/google-contacts-1.png)
+
+![Google Contacts for Raycast Settings](./metadata/google-contacts-2.png)
+
 ## How the cache works
 
 On launch the command renders the contacts saved from last time (instant, zero network). It then asks Google's [People API](https://developers.google.com/people) for changes only, using a **sync token**:
