@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Action, ActionPanel, Icon, List, Toast, getPreferenceValues, popToRoot, showToast } from "@raycast/api";
+import {
+  Action,
+  ActionPanel,
+  Icon,
+  List,
+  Toast,
+  getPreferenceValues,
+  popToRoot,
+  showToast,
+} from "@raycast/api";
 import { OAuthService, getAccessToken, showFailureToast, withAccessToken } from "@raycast/utils";
 import {
   Contact,
@@ -14,11 +23,8 @@ import {
   syncContacts,
 } from "./contacts";
 
-const rawClientId = getPreferenceValues<{ clientId: string }>().clientId;
-console.log(`[debug] clientId="${rawClientId}" length=${rawClientId.length}`);
-
 const google = OAuthService.google({
-  clientId: rawClientId,
+  clientId: getPreferenceValues<{ clientId: string }>().clientId,
   scope:
     "https://www.googleapis.com/auth/contacts.readonly https://www.googleapis.com/auth/directory.readonly",
 });
@@ -173,7 +179,7 @@ function ContactActions({
           shortcut={{ modifiers: ["cmd"], key: "r" }}
         />
         <Action
-          title="Re-authenticate with Google"
+          title="Re-Authenticate with Google"
           icon={Icon.Key}
           onAction={reauthenticate}
           shortcut={{ modifiers: ["cmd", "shift"], key: "l" }}
