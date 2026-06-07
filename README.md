@@ -1,10 +1,10 @@
-# Google Contacts for Raycast
+# Google Directory Search for Raycast
 
 Search your Google Contacts **and your organization's directory** from Raycast, then **paste an email or name straight into the app you're using**. Built for speed: contacts are cached on disk and only the _changes_ are pulled on each refresh, so the list opens instantly.
 
 ## What it does
 
-- **Search Contacts** — fuzzy search across names **and** email addresses, spanning both your personal contacts and everyone in your Google Workspace directory (domain user profiles).
+- **Search Contacts and Directory** — fuzzy search across names **and** email addresses, spanning both your personal contacts and everyone in your Google Workspace directory (domain user profiles).
   - `↵` **Paste Email** (primary email) into the frontmost app
   - `⌘C` **Copy Email**
   - **Paste / Copy Name** (first + last)
@@ -13,9 +13,9 @@ Search your Google Contacts **and your organization's directory** from Raycast, 
   - `⌘⇧L` **Re-authenticate with Google** (clears the stored token so the next launch re-runs consent — use this after the directory scope is added)
 - **Most-recently-used first** — contacts you've recently pasted or copied float to the top; the rest stay alphabetical. Usage is tracked locally and updates the order the moment you act on a contact.
 
-![Google Contacts for Raycast](./metadata/google-contacts-1.png)
+![Google Directory Search for Raycast](./metadata/google-directory-search-1.png)
 
-![Google Contacts for Raycast Settings](./metadata/google-contacts-2.png)
+![Google Directory Search for Raycast Settings](./metadata/google-directory-search-2.png)
 
 ## How the cache works
 
@@ -42,7 +42,7 @@ This OAuth client is **yours and yours alone**: you are the developer *and* the 
 
 ### 2. Configure the consent screen (Google Auth Platform)
 
-3. **Branding** — set the **App name** (e.g. "Raycast Google Contacts"), your **user support email**, and a **developer contact email**. Save.
+3. **Branding** — set the **App name** (e.g. "Raycast Google Directory Search"), your **user support email**, and a **developer contact email**. Save.
 4. **Audience** —
    - **User type: External**.
    - Leave it in **Testing** (do _not_ publish).
@@ -62,7 +62,7 @@ This OAuth client is **yours and yours alone**: you are the developer *and* the 
 
 ### 4. Plug it into Raycast
 
-7. Run **Search Contacts** in Raycast and paste the Client ID when prompted (or set it under the extension's **preferences**). Sign in with Google on first use and grant the requested permissions.
+7. Run **Search Contacts and Directory** in Raycast and paste the Client ID when prompted (or set it under the extension's **preferences**). Sign in with Google on first use and grant the requested permissions.
 
 > Scopes requested: `https://www.googleapis.com/auth/contacts.readonly` and `https://www.googleapis.com/auth/directory.readonly` — both **read-only**. The extension never modifies your contacts or directory.
 
@@ -75,7 +75,7 @@ If Google shows an **"Access blocked"** page, click **error details** for the er
 | **`401: invalid_client`** ("The OAuth client was not found") | The Client ID Raycast sent doesn't exist in Google's records — almost always a wrong/partial paste, leading/trailing whitespace, the wrong value (client *secret* or project ID), or the wrong project. | Re-copy the Client ID from **Clients**, clear the Raycast preference, and paste it back cleanly. Confirm it ends in `.apps.googleusercontent.com`. A brand-new client can also take a few minutes to propagate — wait ~5 min and retry. |
 | **`400: redirect_uri_mismatch`** | The iOS client's **Bundle ID** is not exactly `com.raycast`, so the `com.raycast:/oauth` redirect Raycast sends isn't allowed. | Set the Bundle ID to exactly **`com.raycast`** (or create a new iOS client with that Bundle ID and use its Client ID). See step 6. |
 | **`Access blocked`** with no specific code, mentioning the app isn't verified / your account can't access it | Your Google account isn't in the **Test users** list while the app is in Testing mode. | Add the account under **Audience → Test users** (step 4). |
-| **`403 ACCESS_TOKEN_SCOPE_INSUFFICIENT`** (after the directory scope was added) | Raycast cached an older token issued before the new scope existed. | In **Search Contacts**, run **Re-authenticate with Google** (`⌘⇧L`), then reopen the command to grant the new permission. |
+| **`403 ACCESS_TOKEN_SCOPE_INSUFFICIENT`** (after the directory scope was added) | Raycast cached an older token issued before the new scope existed. | In **Search Contacts and Directory**, run **Re-authenticate with Google** (`⌘⇧L`), then reopen the command to grant the new permission. |
 
 ## Development
 

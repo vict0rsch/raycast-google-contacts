@@ -56,7 +56,7 @@ async function reauthenticate() {
   await showToast({
     style: Toast.Style.Success,
     title: "Signed out of Google",
-    message: "Reopen Search Contacts to grant the new permissions.",
+    message: "Reopen Search Contacts and Directory to grant the new permissions.",
   });
   await popToRoot();
 }

@@ -1,9 +1,9 @@
 {
   "$schema": "https://www.raycast.com/schemas/extension.json",
-  "name": "google-contacts",
+  "name": "google-directory-search",
   "type": "module",
-  "title": "Google Contacts",
-  "description": "Quickly search your Google Contacts and paste emails or names. Contacts are cached on disk for instant access and refreshed in the background.",
+  "title": "Google Directory Search",
+  "description": "Quickly search your Google Contacts and Workspace directory and paste emails or names. Contacts are cached on disk for instant access and refreshed in the background.",
   "icon": "command-icon.png",
   "author": "victor_schmidt",
   "categories": ["Productivity"],
@@ -11,9 +11,9 @@
   "commands": [
     {
       "name": "search-contacts",
-      "title": "Search Contacts",
-      "subtitle": "Google Contacts",
-      "description": "Search your Google Contacts and paste an email or name into the frontmost app.",
+      "title": "Search Contacts and Directory",
+      "subtitle": "Google Directory Search",
+      "description": "Search your Google Contacts and Workspace directory and paste an email or name into the frontmost app.",
       "mode": "view"
     }
   ],
