@@ -27,22 +27,51 @@ Contacts, the directory, the sync tokens, and per-contact usage timestamps all l
 
 ## One-time setup: Google OAuth Client ID
 
-Google requires you to use **your own** OAuth client for the Contacts scope, so the extension asks for a Client ID the first time you run it. It takes ~3 minutes.
+Google requires you to use **your own** OAuth client for the Contacts scope, so the extension asks for a Client ID the first time you run it. It takes ~5 minutes.
 
-1. Open the [Google Cloud Console](https://console.cloud.google.com/) and create (or pick) a project.
-2. **APIs & Services → Library** → search **People API** → **Enable**.
-3. **APIs & Services → OAuth consent screen**:
-   - User type **External**, fill in app name + your support email.
-   - Add `raycast.com` under **Authorized domains**.
-   - Under **Test users**, add the Google account whose contacts you want. _(Leaving the app in "Testing" is fine for personal use — no need to publish.)_
-   - Add the scopes `.../auth/contacts.readonly` and `.../auth/directory.readonly` when prompted (or let the consent flow request them on first login).
-4. **APIs & Services → Credentials → Create credentials → OAuth client ID**:
-   - Application type **iOS**
-   - Bundle ID **`com.raycast`**
-   - Create, then **copy the Client ID**.
-5. Run **Search Contacts** in Raycast and paste the Client ID when asked (or set it under the extension's preferences). Sign in with Google on first use.
+This OAuth client is **yours and yours alone**: you are the developer *and* the only user. Left in **Testing** mode (see below), only the Google accounts you explicitly list as test users can sign in — nobody else can use it, and none of your data is shared. No Google verification or publishing is needed for personal use.
+
+### 1. Create/pick a project and enable the API
+
+1. Open the [Google Cloud Console](https://console.cloud.google.com/) and create (or select) a project.
+2. **APIs & Services → Library** → search **People API** → **Enable**. _(The directory features use the same People API; nothing else to enable.)_
+
+### 2. Configure the consent screen (Google Auth Platform)
+
+3. **Branding** — set the **App name** (e.g. "Raycast Google Contacts"), your **user support email**, and a **developer contact email**. Save.
+4. **Audience** —
+   - **User type: External**.
+   - Leave it in **Testing** (do _not_ publish).
+   - Under **Test users**, **add the Google account whose contacts you want** (e.g. your own address). ⚠️ This is the most-missed step: in Testing mode, an account that isn't listed here gets **"Access blocked"** when it tries to sign in.
+5. **Data Access → Add or remove scopes** — add both **read-only** scopes:
+   - `https://www.googleapis.com/auth/contacts.readonly`
+   - `https://www.googleapis.com/auth/directory.readonly`
+
+   _(You can skip this and let the consent flow request them on first login, but adding them here makes the consent screen explicit.)_
+
+### 3. Create the OAuth client (this is the critical part)
+
+6. **Clients → Create client**:
+   - **Application type: iOS** — *not* "Web application". Raycast uses a PKCE flow with **no client secret**, which is exactly what a public/installed client like a Raycast extension needs. A Web client would demand a secret and a registered HTTPS redirect URL and will not work.
+   - **Bundle ID:** must be **exactly `com.raycast`**.
+   - **Create**, then **copy the Client ID** (it ends in `.apps.googleusercontent.com`). There is no client secret to copy.
+
+### 4. Plug it into Raycast
+
+7. Run **Search Contacts** in Raycast and paste the Client ID when prompted (or set it under the extension's **preferences**). Sign in with Google on first use and grant the requested permissions.
 
 > Scopes requested: `https://www.googleapis.com/auth/contacts.readonly` and `https://www.googleapis.com/auth/directory.readonly` — both **read-only**. The extension never modifies your contacts or directory.
+
+### Troubleshooting
+
+If Google shows an **"Access blocked"** page, click **error details** for the error code and match it below:
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| **`401: invalid_client`** ("The OAuth client was not found") | The Client ID Raycast sent doesn't exist in Google's records — almost always a wrong/partial paste, leading/trailing whitespace, the wrong value (client *secret* or project ID), or the wrong project. | Re-copy the Client ID from **Clients**, clear the Raycast preference, and paste it back cleanly. Confirm it ends in `.apps.googleusercontent.com`. A brand-new client can also take a few minutes to propagate — wait ~5 min and retry. |
+| **`400: redirect_uri_mismatch`** | The iOS client's **Bundle ID** is not exactly `com.raycast`, so the `com.raycast:/oauth` redirect Raycast sends isn't allowed. | Set the Bundle ID to exactly **`com.raycast`** (or create a new iOS client with that Bundle ID and use its Client ID). See step 6. |
+| **`Access blocked`** with no specific code, mentioning the app isn't verified / your account can't access it | Your Google account isn't in the **Test users** list while the app is in Testing mode. | Add the account under **Audience → Test users** (step 4). |
+| **`403 ACCESS_TOKEN_SCOPE_INSUFFICIENT`** (after the directory scope was added) | Raycast cached an older token issued before the new scope existed. | In **Search Contacts**, run **Re-authenticate with Google** (`⌘⇧L`), then reopen the command to grant the new permission. |
 
 ## Development
 
