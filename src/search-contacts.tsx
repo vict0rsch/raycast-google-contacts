@@ -26,8 +26,19 @@ import {
   syncContacts,
 } from "./contacts";
 
+// Trim so a stray space/newline from copy-pasting the Client ID doesn't break
+// auth, and check the format up front: a Google OAuth Client ID always ends in
+// `.apps.googleusercontent.com`, which catches pasting the client secret, the
+// project number, or a truncated value far better than a length check.
+const clientId = getPreferenceValues<{ clientId: string }>().clientId.trim();
+if (!clientId.endsWith(".apps.googleusercontent.com")) {
+  throw new Error(
+    "Invalid Google OAuth Client ID. It should end with '.apps.googleusercontent.com'. Update it in the extension preferences (see the README setup).",
+  );
+}
+
 const google = OAuthService.google({
-  clientId: getPreferenceValues<{ clientId: string }>().clientId,
+  clientId,
   scope:
     "https://www.googleapis.com/auth/contacts.readonly https://www.googleapis.com/auth/directory.readonly",
 });
