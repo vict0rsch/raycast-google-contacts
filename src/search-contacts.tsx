@@ -13,10 +13,13 @@ import { OAuthService, getAccessToken, showFailureToast, withAccessToken } from 
 import {
   Contact,
   ContactStore,
+  Favorites,
   Usage,
   allContacts,
+  loadFavorites,
   loadStore,
   loadUsage,
+  saveFavorites,
   saveStore,
   saveUsage,
   sortContacts,
@@ -57,12 +60,16 @@ async function reauthenticate() {
 function useContacts(token: string) {
   const [store, setStore] = useState<ContactStore>(EMPTY_STORE);
   const [usage, setUsage] = useState<Usage>({});
+  const [favorites, setFavorites] = useState<Favorites>({});
   const [isLoading, setIsLoading] = useState(true);
   // Kept in sync with `store` so `revalidate` always reads the latest base.
   const storeRef = useRef(store);
   storeRef.current = store;
 
-  const contacts = useMemo(() => sortContacts(allContacts(store), usage), [store, usage]);
+  const contacts = useMemo(
+    () => sortContacts(allContacts(store), usage, favorites),
+    [store, usage, favorites],
+  );
 
   const revalidate = useCallback(
     async (full = false) => {
@@ -88,10 +95,15 @@ function useContacts(token: string) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [cached, cachedUsage] = await Promise.all([loadStore(), loadUsage()]);
+      const [cached, cachedUsage, cachedFavorites] = await Promise.all([
+        loadStore(),
+        loadUsage(),
+        loadFavorites(),
+      ]);
       if (cancelled) return;
       setStore(cached); // instant: render whatever we cached last time
       setUsage(cachedUsage);
+      setFavorites(cachedFavorites);
       await revalidate(); // then catch up with Google
     })();
     return () => {
@@ -107,15 +119,29 @@ function useContacts(token: string) {
     });
   }, []);
 
-  return { contacts, isLoading, revalidate, markUsed };
+  const toggleFavorite = useCallback((id: string) => {
+    setFavorites((prev) => {
+      const next = { ...prev };
+      if (next[id]) delete next[id];
+      else next[id] = true;
+      void saveFavorites(next);
+      return next;
+    });
+  }, []);
+
+  return { contacts, favorites, isLoading, revalidate, markUsed, toggleFavorite };
 }
 
 function ContactActions({
   contact,
+  isFavorite,
+  onToggleFavorite,
   onRefresh,
   onUse,
 }: {
   contact: Contact;
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
   onRefresh: () => void;
   onUse: () => void;
 }) {
@@ -173,6 +199,12 @@ function ContactActions({
       )}
       <ActionPanel.Section>
         <Action
+          title={isFavorite ? "Unpin Contact" : "Pin Contact"}
+          icon={isFavorite ? Icon.StarDisabled : Icon.Star}
+          onAction={onToggleFavorite}
+          shortcut={{ modifiers: ["cmd", "shift"], key: "p" }}
+        />
+        <Action
           title="Refresh Contacts"
           icon={Icon.ArrowClockwise}
           onAction={onRefresh}
@@ -191,7 +223,8 @@ function ContactActions({
 
 function SearchContacts() {
   const { token } = getAccessToken();
-  const { contacts, isLoading, revalidate, markUsed } = useContacts(token);
+  const { contacts, favorites, isLoading, revalidate, markUsed, toggleFavorite } =
+    useContacts(token);
 
   return (
     <List isLoading={isLoading} searchBarPlaceholder="Search by name or email…">
@@ -202,9 +235,13 @@ function SearchContacts() {
       />
       {contacts.map((contact) => {
         const primary = contact.emails[0];
+        const isFavorite = Boolean(favorites[contact.id]);
         const keywords = [...contact.emails, contact.givenName, contact.familyName].filter(
           (value): value is string => Boolean(value),
         );
+        const accessories: List.Item.Accessory[] = [];
+        if (contact.emails.length > 1) accessories.push({ tag: `${contact.emails.length} emails` });
+        if (isFavorite) accessories.push({ icon: Icon.Star, tooltip: "Pinned" });
         return (
           <List.Item
             key={contact.id}
@@ -212,12 +249,12 @@ function SearchContacts() {
             title={contact.name || primary || "Unknown"}
             subtitle={primary ?? ""}
             keywords={keywords}
-            accessories={
-              contact.emails.length > 1 ? [{ tag: `${contact.emails.length} emails` }] : undefined
-            }
+            accessories={accessories.length > 0 ? accessories : undefined}
             actions={
               <ContactActions
                 contact={contact}
+                isFavorite={isFavorite}
+                onToggleFavorite={() => toggleFavorite(contact.id)}
                 onRefresh={() => revalidate(true)}
                 onUse={() => markUsed(contact.id)}
               />

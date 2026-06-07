@@ -26,6 +26,9 @@ export type ContactStore = {
 /** Map of contact id to the timestamp (ms) it was last pasted/copied. */
 export type Usage = Record<string, number>;
 
+/** Set of pinned contact ids (favorites), kept at the top of the list. */
+export type Favorites = Record<string, true>;
+
 const PERSON_FIELDS = "names,emailAddresses";
 const PAGE_SIZE = "1000";
 
@@ -34,6 +37,7 @@ const SYNC_TOKEN_KEY = "syncToken";
 const DIRECTORY_KEY = "directory";
 const DIRECTORY_SYNC_TOKEN_KEY = "directorySyncToken";
 const USAGE_KEY = "usage";
+const FAVORITES_KEY = "favorites";
 
 /** Describes one People API source (personal connections vs. org directory). */
 type SourceConfig = {
@@ -227,9 +231,15 @@ export function allContacts(store: ContactStore): Contact[] {
   return [...store.contacts, ...extra];
 }
 
-/** Sort by most-recently-used (usage timestamp desc), then alphabetically. */
-export function sortContacts(contacts: Contact[], usage: Usage): Contact[] {
+/**
+ * Sort favorites first, then by most-recently-used (usage timestamp desc),
+ * then alphabetically.
+ */
+export function sortContacts(contacts: Contact[], usage: Usage, favorites: Favorites): Contact[] {
   return [...contacts].sort((a, b) => {
+    const fa = favorites[a.id] ? 1 : 0;
+    const fb = favorites[b.id] ? 1 : 0;
+    if (fa !== fb) return fb - fa;
     const ua = usage[a.id] ?? 0;
     const ub = usage[b.id] ?? 0;
     if (ua !== ub) return ub - ua;
@@ -272,4 +282,13 @@ export async function loadUsage(): Promise<Usage> {
 
 export async function saveUsage(usage: Usage): Promise<void> {
   await LocalStorage.setItem(USAGE_KEY, JSON.stringify(usage));
+}
+
+export async function loadFavorites(): Promise<Favorites> {
+  const raw = await LocalStorage.getItem<string>(FAVORITES_KEY);
+  return raw ? (JSON.parse(raw) as Favorites) : {};
+}
+
+export async function saveFavorites(favorites: Favorites): Promise<void> {
+  await LocalStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
 }
